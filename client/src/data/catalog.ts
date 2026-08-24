@@ -1,0 +1,102 @@
+import type { Mood, Song } from "../types/song";
+
+export const demoSongs: Song[] = [
+  {
+    id: 1,
+    title: "Neon Memory",
+    artist: "Mira Vale",
+    album: "Signals After Dark",
+    duration: 222,
+    cover: "/covers/neon-memory.svg",
+    audio: "/music/song1.mp3",
+    mood: "pulse",
+    energy: 88,
+    color: "#d9ff55",
+    lyrics: "City lights in the rear-view glow\nWe leave a little of ourselves on every road\nHold the moment, don't let it fade\nTonight is a neon memory we made",
+  },
+  {
+    id: 2,
+    title: "Slow Orbit",
+    artist: "North Satellite",
+    album: "Zero Gravity Club",
+    duration: 216,
+    cover: "/covers/slow-orbit.svg",
+    audio: "/music/song2.mp3",
+    mood: "float",
+    energy: 44,
+    color: "#8373ff",
+    lyrics: "We move in a slow orbit\nFar enough to see the blue\nEvery quiet revolution\nPulls me back to you",
+  },
+  {
+    id: 3,
+    title: "Velvet Static",
+    artist: "Kairo Bloom",
+    album: "Human Frequency",
+    duration: 228,
+    cover: "/covers/velvet-static.svg",
+    audio: "/music/song3.mp3",
+    mood: "unwind",
+    energy: 38,
+    color: "#ff6b87",
+    lyrics: "Turn the signal down low\nLet the velvet static roll\nNo destination, nowhere to be\nJust the frequency and me",
+  },
+  {
+    id: 4,
+    title: "Afterglow FM",
+    artist: "Lumen Kids",
+    album: "Color Transmission",
+    duration: 168,
+    cover: "/covers/afterglow.svg",
+    audio: "/music/song4.mp3",
+    mood: "pulse",
+    energy: 76,
+    color: "#ff6b87",
+    lyrics: "Tune into the afterglow\nA color only we can know\nOne more mile, one more song\nKeep the midnight moving on",
+  },
+  {
+    id: 5,
+    title: "Soft Focus",
+    artist: "Arden Grey",
+    album: "Window Seat",
+    duration: 195,
+    cover: "/covers/soft-focus.svg",
+    audio: "/music/song5.mp3",
+    mood: "focus",
+    energy: 58,
+    color: "#8373ff",
+    lyrics: "Everything in soft focus\nMorning moving through the glass\nOne clear thought inside the noise\nA quiet place that lasts",
+  },
+  {
+    id: 6,
+    title: "Night Bloom",
+    artist: "Vesper & June",
+    album: "Nocturne Garden",
+    duration: 204,
+    cover: "/covers/night-bloom.svg",
+    audio: "/music/song6.mp3",
+    mood: "unwind",
+    energy: 26,
+    color: "#d9ff55",
+    lyrics: "Some things only open in the dark\nSilver leaves and a quiet spark\nLet the night bloom, let it begin\nThe whole wide sky is breathing in",
+  },
+];
+
+export const moodCopy: Record<Mood, { label: string; description: string; color: string }> = {
+  focus: { label: "Focus", description: "Clear edges, steady momentum", color: "#8373ff" },
+  float: { label: "Float", description: "Spacious, warm and weightless", color: "#71d6c7" },
+  pulse: { label: "Pulse", description: "Bright energy that keeps moving", color: "#d9ff55" },
+  unwind: { label: "Unwind", description: "Low light and softer thoughts", color: "#ff6b87" },
+};
+
+export function withSonicMetadata(song: Song, index = 0): Song {
+  const fallback = demoSongs[index % demoSongs.length];
+  return {
+    ...song,
+    duration: Number(song.duration) || fallback.duration,
+    cover: song.cover || fallback.cover,
+    audio: song.audio || fallback.audio,
+    mood: song.mood || fallback.mood,
+    energy: song.energy ?? fallback.energy,
+    color: song.color || fallback.color,
+  };
+}
