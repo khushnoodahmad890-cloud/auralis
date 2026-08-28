@@ -1,0 +1,21 @@
+{
+  "name": "auralis-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Auralis API as a Cloudflare Worker",
+  "type": "module",
+  "scripts": {
+    "dev":    "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail":   "wrangler tail"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4",
+    "bcryptjs": "^3.0.2",
+    "itty-router": "^5.0.18",
+    "jose": "^5.10.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.27.0"
+  }
+}

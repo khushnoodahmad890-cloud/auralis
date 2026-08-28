@@ -73,25 +73,61 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     return audioRef.current;
   }
 
-  const startSong = useCallback(
-    (song: Song) => {
-      const audio = getAudio();
-      audio.pause();
-      audio.currentTime = 0;
-      audio.src = song.audio;
-      setCurrentTime(0);
-      setDuration(song.duration || 0);
-      setCurrentSong(song);
-      addToHistory(song);
+const startSong = useCallback(
+  (song: Song) => {
+    const audio = getAudio();
 
-      void audio
-        .play()
-        .then(() => setIsPlaying(true))
-        .catch(() => setIsPlaying(false));
-    },
-    [addToHistory]
-  );
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.load();
 
+    setCurrentTime(0);
+    setDuration(0);
+    setCurrentSong(song);
+    setIsPlaying(false);
+
+    addToHistory(song);
+
+    audio.src = song.audio;
+    audio.load();
+
+    const handleCanPlay = () => {
+      audio.removeEventListener("canplay", handleCanPlay);
+
+      void audio.play()
+        .then(() => {
+          setIsPlaying(true);
+        })
+        .catch((error) => {
+          console.error("Auralis playback failed:", {
+            song: song.title,
+            url: song.audio,
+            error,
+          });
+          setIsPlaying(false);
+        });
+    };
+
+    const handleError = () => {
+      audio.removeEventListener("canplay", handleCanPlay);
+
+      console.error("Auralis audio error:", {
+        song: song.title,
+        url: song.audio,
+        errorCode: audio.error?.code,
+        errorMessage: audio.error?.message,
+        networkState: audio.networkState,
+        readyState: audio.readyState,
+      });
+
+      setIsPlaying(false);
+    };
+
+    audio.addEventListener("canplay", handleCanPlay, { once: true });
+    audio.addEventListener("error", handleError, { once: true });
+  },
+  [addToHistory]
+);
   const playSong = useCallback(
     (song: Song) => {
       const existingIndex = queue.findIndex((item) => item.id === song.id);
@@ -164,12 +200,22 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
   }, [currentSong]);
 
-  const seekTo = useCallback((time: number) => {
-    const audio = getAudio();
-    const safeTime = Math.max(0, Math.min(time, Number.isFinite(audio.duration) ? audio.duration : time));
+ const seekTo = useCallback((time: number) => {
+  const audio = getAudio();
+
+  if (!audio.src || !Number.isFinite(audio.duration) || audio.duration <= 0) {
+    return;
+  }
+
+  const safeTime = Math.max(0, Math.min(time, audio.duration));
+
+  try {
     audio.currentTime = safeTime;
     setCurrentTime(safeTime);
-  }, []);
+  } catch {
+    // Ignore seek errors from the browser while media is loading.
+  }
+}, []);
 
   const setVolume = useCallback((nextVolume: number) => {
     const safeVolume = Math.max(0, Math.min(nextVolume, 1));
@@ -255,14 +301,31 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       if (Number.isFinite(audio.duration)) setDuration(audio.duration);
     };
     const handleEnded = () => nextSong();
-    const handlePause = () => setIsPlaying(false);
-    const handlePlay = () => setIsPlaying(true);
+
+const handlePause = () => setIsPlaying(false);
+
+const handlePlay = () => setIsPlaying(true);
+
+const handleError = () => {
+  console.error("Auralis player media error:", {
+    src: audio.src,
+    code: audio.error?.code,
+    message: audio.error?.message,
+    networkState: audio.networkState,
+    readyState: audio.readyState,
+  });
+
+  setIsPlaying(false);
+};
 
     audio.addEventListener("timeupdate", updateTime);
     audio.addEventListener("loadedmetadata", updateTime);
     audio.addEventListener("ended", handleEnded);
     audio.addEventListener("pause", handlePause);
     audio.addEventListener("play", handlePlay);
+    audio.addEventListener("error", handleError);
+audio.removeEventListener("error", handleError);
+
 
     return () => {
       audio.removeEventListener("timeupdate", updateTime);

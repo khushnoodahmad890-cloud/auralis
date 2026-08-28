@@ -1,9 +1,8 @@
 # Auralis
 
-**Auralis — Adaptive Music & Listening Platform**
+Auralis — Adaptive Music & Listening Platform
 
 A full-stack music platform that creates personalized listening sessions based on mood, energy, and available time, with offline-first demo capabilities, creator uploads, playlists, profiles, and a persistent audio player.
-
 ![Auralis abstract sound artwork](client/src/assets/auralis-hero.jpg)
 
 ## What makes it different
